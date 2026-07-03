@@ -1,0 +1,519 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Galmuri11', 'Galmuri9', 'DungGeunMo', monospace;
+  /* 연두색 들판으로 통일 (살짝의 세로 그라데이션으로 깊이만) */
+  background: linear-gradient(180deg, #cdef9f 0%, #b7e483 100%);
+  background-attachment: fixed;
+  color: #3a2a14;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.app {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+/* flex 컬럼(align-items:center)에서 텍스트 자식이 max-content 로 늘어나
+   가로 오버플로 → 전체가 우측으로 밀리는 현상 방지 (긴 푸터 등은 줄바꿈) */
+.app > * {
+  max-width: 100%;
+}
+.sub,
+.foot {
+  width: 100%;
+  text-align: center;
+}
+
+/* 모든 픽셀 스프라이트 공통 */
+.sprite {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* ---------- 헤더 ---------- */
+.topbar {
+  text-align: center;
+}
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #2f6b14;
+  text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(0, 0, 0, 0.15);
+  letter-spacing: 1px;
+}
+.sub {
+  font-size: 11px;
+  color: #4a6b22;
+  margin-top: 6px;
+}
+
+/* ---------- 점수판 (통합 목재 바 + 진행 트랙) ---------- */
+/* 게임판 외곽과 같은 폭(--frame)으로 맞춰 세 요소의 너비를 통일한다 */
+.hud {
+  width: var(--frame);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 11px;
+  background: #6b4423;
+  box-shadow: inset 3px 3px 0 #9c6a36, inset -3px -3px 0 #4a2f17, 0 0 0 4px #2a1a0e,
+    4px 5px 0 rgba(0, 0, 0, 0.2);
+}
+
+/* 단계 배지 (누르면 단계 선택 열림) */
+.lvbadge {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+  background: #fff7e4;
+  color: #2f6b14;
+  box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #d9bd86, 0 0 0 2px #2a1a0e;
+}
+.lvbadge .k {
+  font-size: 10px;
+}
+.lvbadge .v {
+  font-size: 16px;
+  font-weight: 700;
+}
+.lvbadge .cx {
+  font-size: 10px;
+  opacity: 0.8;
+}
+.lvbadge:active {
+  box-shadow: inset -2px -2px 0 #fff, inset 2px 2px 0 #d9bd86, 0 0 0 2px #2a1a0e;
+  transform: translateY(1px);
+}
+
+/* 10단계 진행 트랙 — 실제 시퀀스를 정보로 인코딩 */
+.track {
+  display: flex;
+  gap: 4px;
+  padding: 5px 7px;
+  background: rgba(42, 26, 14, 0.35);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.3);
+}
+.pip {
+  width: 12px;
+  height: 12px;
+  background: #4a2f17;
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.4);
+}
+.pip.done {
+  background: #6ec23a;
+  box-shadow: inset 1px 1px 0 #a6e072, inset -1px -1px 0 #2f8f1e;
+}
+.pip.cur {
+  background: #fff7e4;
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #d9bd86, 0 0 0 2px #2f8f1e;
+}
+
+/* 스탯 (아이콘 · 라벨 · 숫자) */
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.st {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  position: relative;
+}
+.st + .st::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20%;
+  height: 60%;
+  border-left: 2px solid rgba(0, 0, 0, 0.3);
+  box-shadow: 2px 0 0 rgba(156, 106, 54, 0.5);
+}
+.st .ic {
+  width: 22px;
+  height: 22px;
+  display: block;
+  flex-shrink: 0;
+}
+.st .lab {
+  font-size: 10px;
+  color: rgba(255, 247, 224, 0.75);
+  letter-spacing: 0.5px;
+}
+.st .num {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff7e4;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+}
+/* 수확 숫자: 오렌지를 주운 순간에만 한 번 튀며 노랗게 반짝 */
+.st .num.pop {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  animation: harvestpop 0.3s ease-out;
+}
+@keyframes harvestpop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.4);
+    color: #ffd27a;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st .num.pop {
+    animation: none;
+  }
+}
+@media (max-width: 460px) {
+  .stats {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* ---------- 단계 선택 ---------- */
+.levelgrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  width: var(--frame);
+  background: #fff7e4;
+  padding: 14px;
+  box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #d9bd86, 0 0 0 4px #3a2614;
+}
+.lvbtn {
+  position: relative;
+  aspect-ratio: 1;
+  border: 0;
+  background: #ffeec2;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  color: #6b4f22;
+  cursor: pointer;
+  box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #cda86a, 0 0 0 3px #5b3c1d;
+}
+.lvbtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.lvbtn.cur {
+  box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #cda86a, 0 0 0 3px #2f8f1e;
+}
+.lvbtn.done {
+  background: #cdebab;
+}
+.lvbtn .check {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  color: #2f8f1e;
+  font-size: 11px;
+}
+
+/* ---------- 보드 ---------- */
+.boardwrap {
+  width: var(--frame);
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  background: #6b4423;
+  box-shadow: inset 3px 3px 0 #9c6a36, inset -3px -3px 0 #4a2f17, 0 0 0 4px #2a1a0e,
+    6px 8px 0 rgba(0, 0, 0, 0.25);
+}
+.board {
+  position: relative;
+  overflow: hidden;
+  background: #7cba3f;
+  touch-action: none;
+}
+
+.tile {
+  position: absolute;
+  overflow: hidden;
+}
+.floor.alt .sprite {
+  filter: brightness(0.92);
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- 엔티티 (부드러운 이동) ---------- */
+.box,
+.player {
+  position: absolute;
+  left: 0;
+  top: 0;
+  /* 픽셀 스프라이트가 칸 사이를 부드럽게 미끄러짐 (PRD: 부드러운 이동) */
+  transition: transform 0.13s ease;
+  will-change: transform;
+}
+.player {
+  z-index: 2;
+}
+
+/* 한 걸음마다 통통 튀는 스쿼시/스트레치 (게임필).
+   바깥 엔티티는 translate 로 위치만, 안쪽 wrapper 가 이 애니메이션만 담당한다
+   (같은 transform 속성 충돌 방지 + 슬라이드 트랜지션 보존). */
+.hop,
+.bump {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+.hop {
+  animation: hop 0.18s ease-out;
+}
+.bump {
+  animation: bump 0.18s ease-out;
+}
+/* 농부: 살짝 뛰어올랐다 착지 (위로 뻗고 → 눌리며 착지) */
+@keyframes hop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  35% {
+    transform: translateY(-16%) scale(0.94, 1.08);
+  }
+  70% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+/* 건초더미: 밀려 도착하는 순간 쿵 눌렸다 회복 (슬라이드 끝에 맞춰 후반부에 squash) */
+@keyframes bump {
+  0%,
+  45% {
+    transform: scale(1, 1);
+  }
+  72% {
+    transform: scale(1.1, 0.86);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hop,
+  .bump {
+    animation: none;
+  }
+}
+
+/* 바닥에 떨어진 오렌지 (농부가 위로 지나가며 줍는다) */
+.orange {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  animation: orangedrop 0.22s steps(4);
+}
+@keyframes orangedrop {
+  from {
+    transform: translateY(-40%) scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------- 클리어 오버레이 ---------- */
+.win {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 12, 4, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  animation: fade 0.15s steps(3);
+}
+.wincard {
+  background: #fff7e4;
+  padding: 20px 22px;
+  text-align: center;
+  box-shadow: inset 3px 3px 0 #fff, inset -3px -3px 0 #d9bd86, 0 0 0 4px #3a2614,
+    8px 8px 0 rgba(0, 0, 0, 0.3);
+  max-width: 86%;
+  animation: pop 0.18s steps(3);
+}
+.winemoji {
+  font-size: 40px;
+}
+.wintitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2f6b14;
+  margin-top: 4px;
+}
+.winstat {
+  font-size: 12px;
+  color: #7a6a4a;
+  margin: 8px 0 14px;
+}
+.allclear {
+  font-size: 13px;
+  margin: -6px 0 12px;
+  color: #b8860b;
+  font-weight: 700;
+}
+.winbtns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* ---------- 조작 ---------- */
+.controls {
+  display: flex;
+  gap: 16px 24px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: var(--frame);
+}
+.dpad {
+  position: relative;
+  width: 144px;
+  height: 144px;
+  flex-shrink: 0;
+}
+.db {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  background: #5fb43a;
+  cursor: pointer;
+  box-shadow: inset 3px 3px 0 #8fd86a, inset -3px -3px 0 #3f8f24, 0 0 0 3px #173a0c;
+}
+.db:active {
+  box-shadow: inset -3px -3px 0 #8fd86a, inset 3px 3px 0 #3f8f24, 0 0 0 3px #173a0c;
+  transform: translateY(2px);
+}
+.db.up {
+  top: 0;
+  left: 48px;
+}
+.db.down {
+  bottom: 0;
+  left: 48px;
+}
+.db.left {
+  left: 0;
+  top: 48px;
+}
+.db.right {
+  right: 0;
+  top: 48px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.btn {
+  font-family: inherit;
+  border: 0;
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 13px;
+  color: #5a3a16;
+  background: #f3dca6;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 3px 3px 0 #fff1cf, inset -3px -3px 0 #c89a5a, 0 0 0 3px #3a2614;
+}
+.btn:active {
+  box-shadow: inset -3px -3px 0 #fff1cf, inset 3px 3px 0 #c89a5a, 0 0 0 3px #3a2614;
+  transform: translateY(2px);
+}
+.btn.primary {
+  color: #173a0c;
+  background: #6ec23a;
+  box-shadow: inset 3px 3px 0 #a6e072, inset -3px -3px 0 #3f8f24, 0 0 0 3px #173a0c;
+}
+.btn.primary:active {
+  box-shadow: inset -3px -3px 0 #a6e072, inset 3px 3px 0 #3f8f24, 0 0 0 3px #173a0c;
+}
+.btn.ghost {
+  background: #fff7e4;
+}
+
+.foot {
+  font-size: 10px;
+  color: rgba(58, 42, 20, 0.6);
+  text-align: center;
+  line-height: 1.6;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

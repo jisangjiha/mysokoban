@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>농장 소코반 · 점수판 리디자인 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
+<style>
+  :root {
+    /* --- 현재 게임에서 추출한 톤앤매너 토큰 --- */
+    --cream: #fff7e4;
+    --cream2: #ffeec2;
+    --parch: #f3dca6;
+    --ink: #3a2614;
+    --ink2: #5a3a16;
+    --brown: #6b4f22;
+    --wood: #6b4423;
+    --wood-d: #2a1a0e;
+    --wood-m: #84582c;
+    --wood-l: #9c6a36;
+    --plank: #d7a659;
+    --plank-d: #b9863e;
+    --green: #2f6b14;
+    --green2: #2f8f1e;
+    --leaf: #7cba3f;
+    --leaf2: #6ec23a;
+    --grass: #bfe98f;
+    --sky: #8fd0f5;
+    --orange: #f59331;
+    --orange-d: #d4701a;
+    --hl: #fff;
+    --hl2: #fff1cf;
+    --sh: #d9bd86;
+    --sh2: #c89a5a;
+    --sh3: #cda86a;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; }
+
+  body {
+    font-family: 'Galmuri11', 'Galmuri9', 'DungGeunMo', monospace;
+    color: var(--ink);
+    background: linear-gradient(180deg, #8fd0f5 0%, #8fd0f5 30%, #bfe98f 30%, #bfe98f 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+    padding: 28px 16px 64px;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  /* ---------- 페이지 헤더 ---------- */
+  .head { text-align: center; }
+  .head h1 {
+    font-size: 22px;
+    margin: 0;
+    color: var(--green);
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(0, 0, 0, 0.14);
+  }
+  .head p {
+    margin: 10px auto 0;
+    max-width: 460px;
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--green);
+  }
+
+  /* ---------- 시안 카드 ---------- */
+  .card {
+    background: var(--cream);
+    padding: 16px 16px 18px;
+    box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 var(--sh), 0 0 0 4px var(--ink);
+  }
+  .card .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--green2);
+    padding: 5px 10px;
+    box-shadow: inset 2px 2px 0 #6fc23e, inset -2px -2px 0 #1c5a10, 0 0 0 3px var(--wood-d);
+  }
+  .card .tag.ref { background: var(--sh2); box-shadow: inset 2px 2px 0 var(--hl2), inset -2px -2px 0 #9a723c, 0 0 0 3px var(--ink); color: var(--ink); }
+  .card h2 { font-size: 15px; margin: 12px 0 4px; color: var(--ink2); letter-spacing: .5px; }
+  .card .desc { font-size: 11px; line-height: 1.7; color: var(--brown); margin: 0; }
+  .card .sig {
+    font-size: 10.5px;
+    line-height: 1.6;
+    color: var(--green);
+    margin: 10px 0 0;
+    padding-left: 10px;
+    border-left: 3px solid var(--leaf2);
+  }
+
+  /* 게임 맥락(하늘/들판) 위에 얹어 실사용 느낌으로 보여주는 스테이지 */
+  .stage {
+    margin: 14px 0 0;
+    padding: 22px 14px;
+    background: linear-gradient(180deg, #8fd0f5 0%, #8fd0f5 44%, #bfe98f 44%, #bfe98f 100%);
+    box-shadow: inset 0 0 0 3px var(--wood-d), inset 3px 3px 0 rgba(255,255,255,.25);
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+
+  /* 픽셀 스프라이트 공통 */
+  .spr { display: inline-block; line-height: 0; }
+  .spr svg { display: block; image-rendering: pixelated; }
+
+  /* 숫자(카운터) 픽셀 표시용 공통 */
+  .num { font-weight: 700; letter-spacing: .5px; }
+
+  /* =====================================================================
+     시안 A — 매달린 나무 팻말 (Hanging Wood Sign)
+     ===================================================================== */
+  .sa-wrap { display: flex; flex-direction: column; align-items: center; padding-top: 8px; }
+  /* 팻말을 고정하는 상단 볼트 2개 */
+  .sa-bolts { display: flex; justify-content: space-between; width: 78%; margin-bottom: -6px; position: relative; z-index: 2; }
+  .sa-bolt { width: 9px; height: 9px; background: var(--wood-m); box-shadow: inset 2px 2px 0 var(--wood-l), inset -2px -2px 0 var(--wood-d), 0 0 0 2px var(--wood-d); }
+  .sa-sign {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    padding: 9px;
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,.10) 0 2px, rgba(0,0,0,.05) 2px 4px, transparent 4px 15px),
+      var(--plank);
+    box-shadow: inset 3px 3px 0 rgba(255,246,224,.35), inset -3px -3px 0 rgba(60,38,20,.35), 0 0 0 4px var(--wood-d), 6px 8px 0 rgba(0,0,0,.22);
+  }
+  .sa-slot { display: flex; align-items: center; gap: 8px; padding: 8px 14px; position: relative; }
+  .sa-slot + .sa-slot::before {
+    content: ""; position: absolute; left: 0; top: 18%; height: 64%;
+    border-left: 2px solid rgba(60,38,20,.55);
+    box-shadow: 2px 0 0 rgba(255,246,224,.45);
+  }
+  .sa-lv {
+    display: flex; flex-direction: column; gap: 2px; align-items: center;
+    padding: 6px 12px; background: var(--cream);
+    box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 var(--sh), 0 0 0 3px var(--green2);
+    cursor: pointer;
+  }
+  .sa-lv .k { font-size: 9px; color: var(--green); }
+  .sa-lv .v { font-size: 15px; font-weight: 700; color: var(--green); }
+  .sa-icon { width: 26px; height: 26px; }
+  .sa-slot .num { font-size: 18px; color: #3a2410; text-shadow: 1px 1px 0 rgba(255,246,224,.6); }
+
+  /* =====================================================================
+     시안 B — 농산물 상자 (Produce Crates)
+     ===================================================================== */
+  .sb-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .sb-gate {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 14px 16px; cursor: pointer;
+    color: #14400a; background: var(--leaf2);
+    box-shadow: inset 3px 3px 0 #a6e072, inset -3px -3px 0 #3f8f24, 0 0 0 3px #173a0c;
+  }
+  .sb-gate .k { font-size: 10px; }
+  .sb-gate .v { font-size: 20px; font-weight: 700; }
+  .sb-gate .c { font-size: 11px; opacity: .85; }
+  .sb-crate {
+    width: 76px; padding: 9px 8px 8px; text-align: center;
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,.12) 0 3px, rgba(0,0,0,.06) 3px 6px, transparent 6px 18px),
+      #c98a44;
+    box-shadow: inset 2px 2px 0 rgba(255,246,224,.4), inset -2px -2px 0 rgba(60,38,20,.4), 0 0 0 3px var(--wood-d);
+  }
+  .sb-crate .icon { width: 34px; height: 34px; margin: 0 auto 6px; }
+  .sb-plate {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 4px 6px; background: var(--cream);
+    box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 var(--sh), 0 0 0 2px var(--ink);
+  }
+  .sb-plate .k { font-size: 9px; color: var(--brown); }
+  .sb-plate .num { font-size: 17px; color: var(--ink2); }
+
+  /* =====================================================================
+     시안 C — 통합 바 + 진행 트랙 (Unified Bar + Stage Track)
+     ===================================================================== */
+  .sc-bar {
+    width: 100%;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 12px;
+    background: var(--wood);
+    box-shadow: inset 3px 3px 0 var(--wood-l), inset -3px -3px 0 #4a2f17, 0 0 0 4px var(--wood-d), 4px 5px 0 rgba(0,0,0,.2);
+  }
+  .sc-lv {
+    display: flex; align-items: baseline; gap: 4px; padding: 6px 10px; cursor: pointer;
+    background: var(--cream); color: var(--green);
+    box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 var(--sh), 0 0 0 2px var(--wood-d);
+  }
+  .sc-lv .k { font-size: 10px; }
+  .sc-lv .v { font-size: 16px; font-weight: 700; }
+  /* 10단계 진행 트랙 — 실제 시퀀스를 정보로 인코딩 */
+  .sc-track { display: flex; gap: 4px; padding: 5px 7px; background: rgba(42,26,14,.35); box-shadow: inset 2px 2px 0 rgba(0,0,0,.3); }
+  .sc-pip { width: 12px; height: 12px; background: #4a2f17; box-shadow: inset 1px 1px 0 rgba(0,0,0,.4); }
+  .sc-pip.done { background: var(--leaf2); box-shadow: inset 1px 1px 0 #a6e072, inset -1px -1px 0 #2f8f1e; }
+  .sc-pip.cur { background: var(--cream); box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 var(--sh), 0 0 0 2px var(--green2); }
+  .sc-stats { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+  .sc-stat { display: flex; align-items: center; gap: 5px; padding: 4px 11px; position: relative; }
+  .sc-stat + .sc-stat::before { content: ""; position: absolute; left: 0; top: 20%; height: 60%; border-left: 2px solid rgba(0,0,0,.3); box-shadow: 2px 0 0 rgba(156,106,54,.5); }
+  .sc-icon { width: 22px; height: 22px; }
+  .sc-stat .lab { font-size: 10px; color: rgba(255,247,224,.75); letter-spacing: .5px; }
+  .sc-stat .num { font-size: 16px; color: var(--cream); text-shadow: 1px 1px 0 rgba(0,0,0,.3); }
+  .sc-stat.oj { animation: juice 2.4s ease-in-out infinite; }
+  @keyframes juice { 0%, 80%, 100% { filter: none; } 88% { filter: drop-shadow(0 0 5px rgba(245,147,49,.9)); } }
+
+  /* ---------- 현재(참고) HUD ---------- */
+  .cur-hud { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .cur-hud .chip, .cur-hud .stat {
+    font-size: 12px; font-weight: 700; padding: 8px 12px;
+    background: var(--cream); color: var(--ink2);
+    box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 var(--sh), 0 0 0 3px var(--ink);
+  }
+  .cur-hud .chip { color: var(--green); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sc-stat.oj { animation: none; }
+  }
+
+  @media (max-width: 480px) {
+    .sc-stats { margin-left: 0; width: 100%; justify-content: space-around; }
+    .sb-crate { width: 68px; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="head">
+      <h1>점수판 리디자인 · 시안 3</h1>
+      <p>현재 픽셀-농장 톤앤매너(Galmuri 폰트 · 나무/크림 팔레트 · 베벨 하드 아웃라인 · border-radius 0)를 그대로 계승하고, 구조만 세 방향으로 실험했습니다. 🍊 카운터는 이모지 대신 인게임 오렌지 스프라이트로 통일했습니다.</p>
+    </div>
+
+    <!-- 참고: 현재 디자인 -->
+    <div class="card">
+      <span class="tag ref">참고 · 현재</span>
+      <h2>지금의 HUD</h2>
+      <p class="desc">동일한 크기의 크림 칩 4개가 나열되어 위계가 없고, 오렌지만 이모지라 나머지 픽셀 아트와 재질이 어긋납니다.</p>
+      <div class="stage">
+        <div class="cur-hud">
+          <div class="chip">단계 3/10 ▾</div>
+          <div class="stat">이동 12</div>
+          <div class="stat">밀기 4</div>
+          <div class="stat">🍊 2</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 시안 A -->
+    <div class="card">
+      <span class="tag">시안 A</span>
+      <h2>매달린 나무 팻말</h2>
+      <p class="desc">스탯 4개를 하나의 카브드 나무 사인보드로 묶었습니다. 게임 속 벽(울타리·나무)과 같은 재질 세계에 뿌리내려, 점수판이 "농장에 걸린 표지판" 하나의 오브젝트로 읽힙니다. 단계는 왼쪽 초록 배지로 분리.</p>
+      <p class="sig">시그니처 — 상단 리벳 볼트 2개 + 슬롯 사이 홈 파인 구분선(어두운 선 + 밝은 하이라이트로 실제 나무에 새긴 홈처럼).</p>
+      <div class="stage">
+        <div class="sa-wrap">
+          <div class="sa-bolts"><span class="sa-bolt"></span><span class="sa-bolt"></span></div>
+          <div class="sa-sign">
+            <div class="sa-slot">
+              <div class="sa-lv"><span class="k">단계</span><span class="v">3/10</span></div>
+            </div>
+            <div class="sa-slot"><span class="spr sa-icon" data-spr="boot"></span><span class="num">12</span></div>
+            <div class="sa-slot"><span class="spr sa-icon" data-spr="hay"></span><span class="num">4</span></div>
+            <div class="sa-slot"><span class="spr sa-icon" data-spr="orange"></span><span class="num">2</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 시안 B -->
+    <div class="card">
+      <span class="tag">시안 B</span>
+      <h2>농산물 상자</h2>
+      <p class="desc">스탯마다 픽셀 아이콘이 얹힌 나무 크레이트 타일. 농장 직판장의 농작물 상자처럼 아이콘을 앞세워 한눈에 잡히고, 짧은 세션(버스·지하철 한 손 플레이)에 맞는 글랜스 가독성을 노렸습니다. 단계는 키 큰 초록 "문(게이트)" 버튼으로 강조.</p>
+      <p class="sig">시그니처 — 크레이트 나무 슬랫 위로 큼직하게 튀어나온 픽셀 농작물 아이콘 + 하단 크림 라벨 플레이트.</p>
+      <div class="stage">
+        <div class="sb-row">
+          <div class="sb-gate"><span class="k">단계</span><span class="v">3</span><span class="c">/10 ▾</span></div>
+          <div class="sb-crate"><span class="spr icon" data-spr="boot"></span><div class="sb-plate"><span class="k">이동</span><span class="num">12</span></div></div>
+          <div class="sb-crate"><span class="spr icon" data-spr="hay"></span><div class="sb-plate"><span class="k">밀기</span><span class="num">4</span></div></div>
+          <div class="sb-crate"><span class="spr icon" data-spr="orange"></span><div class="sb-plate"><span class="k">수확</span><span class="num">2</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 시안 C -->
+    <div class="card">
+      <span class="tag">시안 C · 채택</span>
+      <h2>통합 바 + 진행 트랙</h2>
+      <p class="desc">보드 프레임과 같은 목재 바 하나에 전 정보를 담았습니다. 왼쪽엔 단계 배지 + 10칸 진행 트랙(깬 단계는 초록으로 채워짐), 오른쪽엔 이동·밀기·수확을 홈 구분선으로 나눠 인라인 배치. 아이콘과 숫자 사이에 <b>이동 / 밀기 / 수확</b> 라벨을 넣어 아이콘 의미를 바로 알 수 있게 했습니다. 10단계라는 실제 시퀀스를 진행 트랙이 정보로 인코딩합니다.</p>
+      <p class="sig">시그니처 — 채워지는 건초색 진행 핍(현재 단계는 밝게 강조). 오렌지 수확 시 아이콘에 은은한 즙빛 글로우.</p>
+      <div class="stage">
+        <div class="sc-bar">
+          <div class="sc-lv"><span class="k">Lv</span><span class="v">3</span></div>
+          <div class="sc-track">
+            <span class="sc-pip done"></span><span class="sc-pip done"></span>
+            <span class="sc-pip cur"></span>
+            <span class="sc-pip"></span><span class="sc-pip"></span><span class="sc-pip"></span>
+            <span class="sc-pip"></span><span class="sc-pip"></span><span class="sc-pip"></span><span class="sc-pip"></span>
+          </div>
+          <div class="sc-stats">
+            <div class="sc-stat"><span class="spr sc-icon" data-spr="boot"></span><span class="lab">이동</span><span class="num">12</span></div>
+            <div class="sc-stat"><span class="spr sc-icon" data-spr="hay"></span><span class="lab">밀기</span><span class="num">4</span></div>
+            <div class="sc-stat oj"><span class="spr sc-icon" data-spr="orange"></span><span class="lab">수확</span><span class="num">2</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// 프로젝트 sprites.jsx 와 동일한 픽셀 그리드 + 팔레트 (문자 하나 = 픽셀 하나, 가로 RLE 압축)
+const SPRITES = {
+  // 인게임 오렌지 스프라이트 (src/sprites.jsx 그대로)
+  orange: [
+    '................','................','........l.......','.......sl.......',
+    '......OOOO......','.....OooooO.....','....OhhooooO....','....OhoooooO....',
+    '...OooooooooO...','...OooooooooO...','...OooooooooO...','....OooooooO....',
+    '....OooooooO....','.....OooooO.....','......OOOO......','................',
+  ],
+  // 건초더미 (src/sprites.jsx 의 box)
+  hay: [
+    '................','..oooooooooooo..','.oggrggggggrggo.','.oGgrgGgggGrgGo.',
+    '.oggrggggggrggo.','.oGgrgGggGgrgGo.','.oggrggggggrggo.','.oGgrgGgggGrgGo.',
+    '.oggrggggggrggo.','.oGgrgGggGgrgGo.','.oggrggggggrggo.','.oGgrgGgggGrgGo.',
+    '.oggrggggggrggo.','.oGgrgGggGgrgGo.','.oggrggggggrggo.','..oooooooooooo..',
+  ],
+  // 이동 아이콘 — 농부의 장화 (신규, 톤에 맞춰 2색 픽셀)
+  boot: [
+    '................','................','.......LL.......','......LLLL......',
+    '......LLLL......','......LLLL......','......LLLL......','......LLLL......',
+    '......LLLLL.....','......LLLLLLLL..','.....LLLLLLLLLL.','.....LLLLLLLLLL.',
+    '.....SSSSSSSSSS.','......SSSSSSSS..','................','................',
+  ],
+};
+const PALETTES = {
+  orange: { o:'#f59331', O:'#d4701a', h:'#ffc06b', s:'#7a4a18', l:'#5aa83a' },
+  hay:    { o:'#8a5a1f', g:'#e8b24a', G:'#cf9433', r:'#7a4a18' },
+  boot:   { L:'#d9a95c', S:'#8a5a1f' },
+};
+
+function svgFor(map, pal) {
+  const h = map.length; let w = 0;
+  for (const r of map) w = Math.max(w, r.length);
+  let rects = '';
+  for (let y = 0; y < h; y++) {
+    const row = map[y]; let x = 0;
+    while (x < row.length) {
+      const c = row[x]; let len = 1;
+      while (x + len < row.length && row[x + len] === c) len++;
+      const fill = pal[c];
+      if (fill) rects += `<rect x="${x}" y="${y}" width="${len}" height="1" fill="${fill}"/>`;
+      x += len;
+    }
+  }
+  return `<svg width="100%" height="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges">${rects}</svg>`;
+}
+
+for (const el of document.querySelectorAll('[data-spr]')) {
+  const k = el.getAttribute('data-spr');
+  if (SPRITES[k]) el.innerHTML = svgFor(SPRITES[k], PALETTES[k]);
+}
+</script>
+</body>
+</html>
